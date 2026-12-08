@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Cờ Vua</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2a2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cờ Vua">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#1d2a2a;--panel:#27393a;--ink:#eef3ee;--mute:#9db1ad;--lt:#e9e4d0;--dk:#5f8a73;--acc:#e8b04a;--s:min(96vw,calc(100dvh - 250px),620px)}
+@media(prefers-color-scheme:light){:root{--bg:#e8ece6;--panel:#d5ddd3;--ink:#1d2a2a;--mute:#52665f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--panel);cursor:pointer}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc)}
+#menu{max-width:440px;margin:0 auto;padding:28px 18px;display:flex;flex-direction:column;gap:16px;min-height:100%;justify-content:center}
+h1{font:700 44px/1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.5px}
+h1 span{color:var(--acc)}
+.sub{margin:0 0 6px;color:var(--mute)}
+.card{background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:18px}
+.big{text-align:left;padding:18px;background:var(--panel);border-radius:16px;font-size:18px;font-weight:700}
+.big small{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:2px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 4px;background:rgba(0,0,0,.18);font-size:15px}
+.seg .on{background:var(--acc);color:#1d2a2a;font-weight:700}
+.pri{background:var(--acc);color:#1d2a2a;font-weight:700;font-size:17px}
+#game{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
+.bar{width:var(--s);display:flex;align-items:center;gap:10px;padding:4px 6px;min-height:44px}
+.bar.rot{transform:rotate(180deg)}
+.bar .nm{font-weight:700}.bar .cp{flex:1;font-size:18px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.bar .stt{font-size:14px;color:var(--mute);white-space:nowrap}
+.bar.act .nm::before{content:"● ";color:var(--acc)}
+.bar.act .stt{color:var(--acc)}
+#board{width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);touch-action:manipulation}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;container-type:size}
+.sq.l{background-color:var(--lt)}.sq.d{background-color:var(--dk)}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(255,214,70,.42)}
+.sq.sel{box-shadow:inset 0 0 0 100px rgba(80,170,255,.5)}
+.sq.chk{background-image:radial-gradient(circle,#ff3b30 0,#ff3b30 35%,transparent 78%)}
+.sq.hint::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,40,30,.3)}
+.sq.hint.cap::after{width:94%;height:94%;background:none;border:5px solid rgba(20,40,30,.3)}
+.sq i{position:absolute;font:700 11px/1 sans-serif;font-style:normal;opacity:.75}
+.sq.l i{color:var(--dk)}.sq.d i{color:var(--lt)}
+.sq i.rk{top:3px;left:3px}.sq i.fl{bottom:3px;right:3px}
+.p{font-size:72cqmin;line-height:1;position:relative;z-index:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
+.p.rot{transform:rotate(180deg)}
+.p{display:flex;align-items:center;justify-content:center;width:86%;height:86%;font-size:0}
+.ps{width:100%;height:100%;stroke-linejoin:round;stroke-width:1.6;overflow:visible}
+.ps.sw{fill:#fff;stroke:#1b1b1b;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45))}
+.ps.sb{fill:#2a2a2a;stroke:#000;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45))}
+.ps .ln{fill:none;stroke-width:1.6}.ps.sw .ln{stroke:#1b1b1b}.ps.sb .ln{stroke:#ddd}
+.ps.sw .eye{fill:#1b1b1b;stroke:none}.ps.sb .eye{fill:#eee;stroke:none}
+.ps.sm{display:inline-block;width:18px;height:18px;margin-right:-4px;vertical-align:middle;filter:none}
+.pr button .ps{width:44px;height:44px;display:block}
+#mv{width:var(--s);height:30px;overflow-x:auto;white-space:nowrap;color:var(--mute);font-size:14px;padding-top:4px;scrollbar-width:none}
+#mv b{color:var(--ink);font-weight:600;margin-right:2px}#mv span{margin-right:10px}
+#ctl{display:flex;gap:8px;width:var(--s)}#ctl button{flex:1;padding:10px 4px;font-size:15px}
+.clk{font:700 20px/1 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.25);padding:7px 10px;border-radius:8px;min-width:76px;text-align:center}.act .clk{background:var(--acc);color:#1d2a2a}.clk.low{color:#ff6b5e}.act .clk.low{background:#ff5a4d;color:#fff}.seg small{display:block;font-size:11px;opacity:.8;font-weight:400}
+#ov,#pm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}
+.dlg{background:var(--panel);border-radius:18px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:12px;min-width:260px;max-width:88vw}
+.dlg h3{margin:0;font:700 24px Georgia,serif}.dlg.rot{transform:rotate(180deg)}
+.pr{display:flex;gap:8px;justify-content:center}.pr button{font-size:44px;padding:4px 12px;line-height:1.2;background:var(--lt);color:#222}
+</style>
+</head>
+<body>
+<main id="menu">
+  <h1>Cờ <span>Vua</span></h1>
+  <p class="sub">Chơi được cả khi không có mạng.</p>
+  <div class="card"><h2>Thời gian mỗi bên</h2><div class="seg" id="tc"><button data-v="5400,30" class="on">90 + 30<small>Tiêu chuẩn</small></button><button data-v="900,10">15 + 10<small>Nhanh</small></button><button data-v="300,3">5 + 3<small>Chớp</small></button></div></div>
+  <button class="big" id="b2">Hai người chơi<small>Ngồi đối diện nhau, mỗi người một đầu bàn cờ</small></button>
+  <div class="card">
+    <h2>Chơi với máy</h2>
+    <div class="seg" id="lv"><button data-v="0">Dễ</button><button data-v="1" class="on">Bình thường</button><button data-v="2">Đại kiện tướng</button></div>
+    <div class="seg" id="cl"><button data-v="1" class="on">Cầm Trắng</button><button data-v="-1">Cầm Đen</button><button data-v="0">Ngẫu nhiên</button></div>
+    <button class="pri" id="bb">Bắt đầu ván cờ</button>
+  </div>
+</main>
+
+<section id="game" hidden>
+  <div class="bar" id="tb"><span class="nm"></span><span class="cp"></span><span class="stt"></span><span class="clk"></span></div>
+  <div id="board"></div>
+  <div class="bar" id="bt"><span class="nm"></span><span class="cp"></span><span class="stt"></span><span class="clk"></span></div>
+  <div id="mv"></div>
+  <div id="ctl">
+    <button id="undo">Đi lại</button><button id="flip">Lật bàn</button><button id="newg">Ván mới</button><button id="home">Menu</button>
+  </div>
+</section>
+
+<div id="ov" hidden><div class="dlg rot" id="m2"><h3></h3></div><div class="dlg" id="m1"><h3></h3>
+  <button class="pri" id="again">Chơi ván mới</button><button id="ovhome">Về menu</button></div></div>
+<div id="pm" hidden><div class="dlg" id="pd"><div>Phong cấp thành</div><div class="pr"></div></div></div>
+
+<!-- Bộ máy cờ + sách khai cuộc: vừa chạy trực tiếp, vừa được nạp vào Web Worker cho bot -->
+<script id="eng">
+/* Cờ vua: luật đầy đủ + AI. Dùng cho cả giao diện và Web Worker. */
+(function (root) {
+'use strict';
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const VAL = [0, 100, 320, 330, 500, 900, 0];
+const ND = [-33, -31, -18, -14, 14, 18, 31, 33], KD = [-17, -16, -15, -1, 1, 15, 16, 17], BD = [-17, -15, 15, 17], RD = [-16, -1, 1, 16];
+let sd = 2463534242; const rnd = () => { sd ^= sd << 13; sd ^= sd >>> 17; sd ^= sd << 5; return sd | 0; };
+const ZP = [], ZC = [], ZE = [];
+for (let i = 0; i < 13 * 128; i++) ZP.push([rnd(), rnd()]);
+for (let i = 0; i < 16; i++) ZC.push([rnd(), rnd()]);
+for (let i = 0; i < 8; i++) ZE.push([rnd(), rnd()]);
+const ZS = [rnd(), rnd()];
+const CR = new Int8Array(128).fill(15); CR[0] = 13; CR[7] = 14; CR[4] = 12; CR[112] = 7; CR[119] = 11; CR[116] = 3;
+const nm = s => String.fromCharCode(97 + (s & 7)) + ((s >> 4) + 1);
+
+// Nước đi: from | to<<7 | promo<<14 | flags<<17 (1=bắt tốt qua đường, 2=nhập thành, 4=tốt đi 2, 8=ăn quân)
+class Pos {
+  constructor(fen) { this.b = new Int8Array(128); this.load(fen || START); }
+  load(fen) {
+    const [pl, s, c, e, h, f] = fen.split(' ');
+    this.b.fill(0); this.ks = [0, 0]; this.u = [];
+    let r = 7, fl = 0;
+    for (const ch of pl) {
+      if (ch === '/') { r--; fl = 0; }
+      else if (ch >= '1' && ch <= '8') fl += +ch;
+      else { const t = 'pnbrqk'.indexOf(ch.toLowerCase()) + 1; this.b[r * 16 + fl] = ch === ch.toLowerCase() ? -t : t; fl++; }
+    }
+    for (let q = 0; q < 128; q++) { if (q & 0x88) { q += 7; continue; } if (this.b[q] === 6) this.ks[0] = q; if (this.b[q] === -6) this.ks[1] = q; }
+    this.side = s === 'b' ? -1 : 1; this.cast = 0;
+    for (const x of c || '-') this.cast |= { K: 1, Q: 2, k: 4, q: 8 }[x] || 0;
+    this.ep = e && e !== '-' ? (e.charCodeAt(0) - 97) + 16 * (e[1] - 1) : -1;
+    this.half = +h || 0; this.full = +f || 1;
+    this.h1 = 0; this.h2 = 0;
+    for (let q = 0; q < 128; q++) { if (q & 0x88) { q += 7; continue; } if (this.b[q]) this.hx(this.b[q], q); }
+    this.hz(ZC[this.cast]); if (this.ep >= 0) this.hz(ZE[this.ep & 7]); if (this.side < 0) this.hz(ZS);
+    this.hs = [this.h1];
+  }
+  hz(z) { this.h1 ^= z[0]; this.h2 ^= z[1]; }
+  hx(p, q) { this.hz(ZP[(p + 6) * 128 + q]); }
+  att(t, by) {
+    const b = this.b; let q = t - by * 15;
+    if (!(q & 0x88) && b[q] === by) return true;
+    q = t - by * 17; if (!(q & 0x88) && b[q] === by) return true;
+    for (const d of ND) { q = t + d; if (!(q & 0x88) && b[q] === 2 * by) return true; }
+    for (const d of KD) { q = t + d; if (!(q & 0x88) && b[q] === 6 * by) return true; }
+    for (const d of BD) { q = t + d; while (!(q & 0x88)) { const x = b[q]; if (x) { if (x === 3 * by || x === 5 * by) return true; break; } q += d; } }
+    for (const d of RD) { q = t + d; while (!(q & 0x88)) { const x = b[q]; if (x) { if (x === 4 * by || x === 5 * by) return true; break; } q += d; } }
+    return false;
+  }
+  inCheck() { return this.att(this.ks[this.side > 0 ? 0 : 1], -this.side); }
+  gen(caps) {
+    const b = this.b, s = this.side, out = [];
+    for (let f = 0; f < 128; f++) {
+      if (f & 0x88) { f += 7; continue; }
+      const p = b[f] * s; if (p <= 0) continue;
+      if (p === 1) {
+        const d = 16 * s, t = f + d, promo = (t >> 4) === (s > 0 ? 7 : 0);
+        if (!(t & 0x88) && !b[t]) {
+          if (promo) for (let q = 5; q >= 2; q--) out.push(f | t << 7 | q << 14);
+          else if (!caps) { out.push(f | t << 7); if ((f >> 4) === (s > 0 ? 1 : 6) && !b[t + d]) out.push(f | (t + d) << 7 | 4 << 17); }
+        }
+        for (const dx of [-1, 1]) {
+          const c = t + dx; if (c & 0x88) continue;
+          if (b[c] * s < 0) { if (promo) for (let q = 5; q >= 2; q--) out.push(f | c << 7 | q << 14 | 8 << 17); else out.push(f | c << 7 | 8 << 17); }
+          else if (c === this.ep) out.push(f | c << 7 | 9 << 17);
+        }
+        continue;
+      }
+      const sl = p >= 3 && p <= 5, dirs = p === 2 ? ND : p === 3 ? BD : p === 4 ? RD : KD;
+      for (const d of dirs) {
+        let t = f + d;
+        while (!(t & 0x88)) {
+          const x = b[t];
+          if (!x) { if (!caps) out.push(f | t << 7); }
+          else { if (x * s < 0) out.push(f | t << 7 | 8 << 17); break; }
+          if (!sl) break; t += d;
+        }
+      }
+      if (p === 6 && !caps && f === (s > 0 ? 4 : 116)) {
+        const o = s > 0 ? 0 : 112, kb = s > 0 ? 1 : 4, qb = s > 0 ? 2 : 8;
+        if ((this.cast & kb) && !b[o + 5] && !b[o + 6] && !this.att(o + 4, -s) && !this.att(o + 5, -s) && !this.att(o + 6, -s)) out.push(f | (o + 6) << 7 | 2 << 17);
+        if ((this.cast & qb) && !b[o + 3] && !b[o + 2] && !b[o + 1] && !this.att(o + 4, -s) && !this.att(o + 3, -s) && !this.att(o + 2, -s)) out.push(f | (o + 2) << 7 | 2 << 17);
+      }
+    }
+    return out;
+  }
+  make(m) {
+    const b = this.b, f = m & 127, t = (m >> 7) & 127, pr = (m >> 14) & 7, fl = m >> 17, s = this.side, pc = b[f];
+    const cap = b[t], ki = s > 0 ? 0 : 1;
+    this.u.push(cap, this.cast, this.ep, this.half, this.h1, this.h2, m);
+    if (this.ep >= 0) this.hz(ZE[this.ep & 7]);
+    this.hz(ZC[this.cast]);
+    this.half++;
+    if (fl & 1) { const cs = t - 16 * s; this.hx(b[cs], cs); b[cs] = 0; this.half = 0; }
+    else if (cap) { this.hx(cap, t); this.half = 0; }
+    if (pc === s) this.half = 0;
+    this.hx(pc, f); b[f] = 0;
+    const np = pr ? pr * s : pc; b[t] = np; this.hx(np, t);
+    if (fl & 2) {
+      const rf = t > f ? t + 1 : t - 2, rt = t > f ? t - 1 : t + 1;
+      b[rt] = b[rf]; b[rf] = 0; this.hx(4 * s, rf); this.hx(4 * s, rt);
+    }
+    if (pc === 6 * s) this.ks[ki] = t;
+    this.cast &= CR[f] & CR[t];
+    this.ep = fl & 4 ? f + 16 * s : -1;
+    this.side = -s; this.hz(ZS); this.hz(ZC[this.cast]);
+    if (this.ep >= 0) this.hz(ZE[this.ep & 7]);
+    if (s < 0) this.full++;
+    this.hs.push(this.h1);
+    if (this.att(this.ks[ki], -s)) { this.unmake(); return false; }
+    return true;
+  }
+  unmake() {
+    const u = this.u, m = u.pop(), h2 = u.pop(), h1 = u.pop(), half = u.pop(), ep = u.pop(), cast = u.pop(), cap = u.pop();
+    const f = m & 127, t = (m >> 7) & 127, pr = (m >> 14) & 7, fl = m >> 17, b = this.b;
+    this.side = -this.side; const s = this.side;
+    const pc = pr ? s : b[t];
+    b[f] = pc; b[t] = cap;
+    if (fl & 1) b[t - 16 * s] = -s;
+    if (fl & 2) { const rf = t > f ? t + 1 : t - 2, rt = t > f ? t - 1 : t + 1; b[rf] = b[rt]; b[rt] = 0; }
+    if (pc === 6 * s) this.ks[s > 0 ? 0 : 1] = f;
+    this.cast = cast; this.ep = ep; this.half = half; this.h1 = h1; this.h2 = h2;
+    this.hs.pop(); if (s < 0) this.full--;
+  }
+  nullMake() { this.u.push(this.ep, this.h1, this.h2); if (this.ep >= 0) this.hz(ZE[this.ep & 7]); this.ep = -1; this.side = -this.side; this.hz(ZS); this.hs.push(this.h1); }
+  nullUnmake() { const u = this.u; this.h2 = u.pop(); this.h1 = u.pop(); this.ep = u.pop(); this.side = -this.side; this.hs.pop(); }
+  legal() { const r = []; for (const m of this.gen(false)) if (this.make(m)) { this.unmake(); r.push(m); } return r; }
+  hasPieces(s) { const b = this.b; for (let q = 0; q < 128; q++) { if (q & 0x88) { q += 7; continue; } const x = b[q] * s; if (x > 1 && x < 6) return true; } return false; }
+  insufficient() {
+    let minors = 0; const b = this.b;
+    for (let q = 0; q < 128; q++) { if (q & 0x88) { q += 7; continue; } const a = Math.abs(b[q]); if (a === 1 || a >= 4 && a < 6) return false; if (a === 2 || a === 3) minors++; }
+    return minors <= 1;
+  }
+}
+
+const uci = m => nm(m & 127) + nm((m >> 7) & 127) + (((m >> 14) & 7) ? 'nbrq'[((m >> 14) & 7) - 2] : '');
+function san(pos, m) {
+  const b = pos.b, f = m & 127, t = (m >> 7) & 127, pr = (m >> 14) & 7, fl = m >> 17, a = Math.abs(b[f]); let s;
+  if (fl & 2) s = t > f ? 'O-O' : 'O-O-O';
+  else {
+    s = a === 1 ? (fl & 8 ? nm(f)[0] : '') : 'PNBRQK'[a - 1];
+    if (a >= 2 && a <= 5) {
+      const o = pos.legal().filter(x => x !== m && ((x >> 7) & 127) === t && Math.abs(b[x & 127]) === a);
+      if (o.length) {
+        if (!o.some(x => (x & 7) === (f & 7))) s += nm(f)[0];
+        else if (!o.some(x => ((x & 127) >> 4) === (f >> 4))) s += (f >> 4) + 1;
+        else s += nm(f);
+      }
+    }
+    if (fl & 8) s += 'x';
+    s += nm(t); if (pr) s += '=' + 'PNBRQK'[pr - 1];
+  }
+  pos.make(m); const chk = pos.inCheck(), has = pos.legal().length; pos.unmake();
+  return s + (chk ? (has ? '+' : '#') : '');
+}
+
+// ---------- Đánh giá ----------
+function evaluate(p) {
+  const b = p.b; let sc = 0, npm = 0, wb = 0, bb = 0, kmg = 0, keg = 0;
+  for (let q = 0; q < 128; q++) {
+    if (q & 0x88) { q += 7; continue; }
+    const x = b[q]; if (!x) continue;
+    const a = x > 0 ? x : -x, c = x > 0 ? 1 : -1, f = q & 7, r = q >> 4, rr = c > 0 ? r : 7 - r;
+    const cf = 3.5 - Math.abs(f - 3.5), cd = cf + 3.5 - Math.abs(r - 3.5);
+    let v = VAL[a];
+    if (a === 1) v += rr * rr * 2 + cf * 4 + (f === 3 || f === 4 ? rr * 4 : 0);
+    else if (a === 2) { v += cd * 9 - (rr === 0 ? 10 : 0); npm += 320; }
+    else if (a === 3) { v += cd * 4 - (rr === 0 ? 10 : 0); npm += 330; if (c > 0) wb++; else bb++; }
+    else if (a === 4) { v += rr === 6 ? 20 : 0; npm += 500; }
+    else if (a === 5) { v += cd * 1.5; npm += 900; }
+    else { kmg += c * (-rr * 20 + (f <= 2 || f >= 6 ? 25 : 0)); keg += c * cd * 12; }
+    sc += c * v;
+  }
+  const w = Math.min(1, npm / 3200);
+  sc += w * kmg + (1 - w) * keg + (wb > 1 ? 30 : 0) - (bb > 1 ? 30 : 0);
+  return ((sc | 0) * p.side) + 8;
+}
+
+// ---------- Tìm kiếm ----------
+const MATE = 30000, INF = 32000, TN = 1 << 20;
+const TK = new Int32Array(TN), TV = new Int16Array(TN), TD = new Int8Array(TN), TF = new Int8Array(TN), TM = new Int32Array(TN);
+const K1 = new Int32Array(128), K2 = new Int32Array(128), hist = new Int32Array(1 << 14);
+let nodes = 0, stop = false, deadline = Infinity, rootM = 0;
+
+function scoreMoves(p, ms, ply, ttm) {
+  const b = p.b, sc = new Array(ms.length);
+  for (let i = 0; i < ms.length; i++) {
+    const m = ms[i], f = m & 127, t = (m >> 7) & 127, fl = m >> 17, pr = (m >> 14) & 7; let s;
+    if (m === ttm) s = 1e9;
+    else if (fl & 8) s = 1e6 + VAL[fl & 1 ? 1 : Math.abs(b[t])] * 10 - VAL[Math.abs(b[f])] / 10 + (pr ? 500 : 0);
+    else if (pr) s = 9e5 + pr;
+    else s = m === K1[ply] ? 8e5 : m === K2[ply] ? 7e5 : hist[(f << 7) | t];
+    sc[i] = s;
+  }
+  return sc;
+}
+function pick(ms, sc, i) {
+  let bi = i; for (let j = i + 1; j < ms.length; j++) if (sc[j] > sc[bi]) bi = j;
+  if (bi !== i) { let t = ms[i]; ms[i] = ms[bi]; ms[bi] = t; t = sc[i]; sc[i] = sc[bi]; sc[bi] = t; }
+  return ms[i];
+}
+function qs(p, al, be, ply) {
+  if ((++nodes & 1023) === 0 && Date.now() > deadline) stop = true;
+  if (stop) return 0;
+  const st = evaluate(p);
+  if (ply > 64 || st >= be) return st;
+  if (st > al) al = st;
+  const ms = p.gen(true), sc = scoreMoves(p, ms, ply, 0);
+  for (let i = 0; i < ms.length; i++) {
+    const m = pick(ms, sc, i);
+    if (!(m >> 14 & 7) && st + VAL[Math.abs(p.b[(m >> 7) & 127])] + 200 < al && !(m >> 17 & 1)) continue;
+    if (!p.make(m)) continue;
+    const s = -qs(p, -be, -al, ply + 1);
+    p.unmake();
+    if (stop) return 0;
+    if (s >= be) return s;
+    if (s > al) al = s;
+  }
+  return al;
+}
+function search(p, d, al, be, ply, nullok) {
+  if ((++nodes & 1023) === 0 && Date.now() > deadline) stop = true;
+  if (stop) return 0;
+  if (ply > 0) {
+    if (p.half >= 100) return 0;
+    const hs = p.hs; for (let i = hs.length - 3; i >= 0 && i >= hs.length - 1 - p.half; i -= 2) if (hs[i] === p.h1) return 0;
+    if (ply > 100) return evaluate(p);
+  }
+  const inChk = p.inCheck();
+  if (inChk && ply < 60) d++;
+  if (d <= 0) return qs(p, al, be, ply);
+  if (al < -MATE + ply) al = -MATE + ply;
+  if (be > MATE - ply - 1) be = MATE - ply - 1;
+  if (al >= be) return al;
+  const idx = p.h1 & (TN - 1); let ttm = 0;
+  if (TK[idx] === p.h2 && TF[idx]) {
+    ttm = TM[idx];
+    if (ply > 0 && TD[idx] >= d) {
+      let s = TV[idx]; if (s > MATE - 100) s -= ply; else if (s < -MATE + 100) s += ply;
+      const fg = TF[idx]; if (fg === 1 || (fg === 2 && s >= be) || (fg === 3 && s <= al)) return s;
+    }
+  }
+  if (nullok && !inChk && d >= 3 && ply > 0 && p.hasPieces(p.side) && evaluate(p) >= be) {
+    p.nullMake(); const s = -search(p, d - 1 - (d > 5 ? 3 : 2), -be, -be + 1, ply + 1, false); p.nullUnmake();
+    if (stop) return 0;
+    if (s >= be) return be;
+  }
+  const ms = p.gen(false), sc = scoreMoves(p, ms, ply, ply === 0 && rootM ? rootM : ttm);
+  const oa = al; let best = -INF, bm = 0, n = 0;
+  for (let i = 0; i < ms.length; i++) {
+    const m = pick(ms, sc, i);
+    if (!p.make(m)) continue;
+    n++;
+    const quiet = !(m >> 17 & 8) && !(m >> 14 & 7);
+    let s;
+    if (n === 1) s = -search(p, d - 1, -be, -al, ply + 1, true);
+    else {
+      let r = 0; if (n > 4 && d >= 3 && !inChk && quiet) r = n > 10 ? 2 : 1;
+      s = -search(p, d - 1 - r, -al - 1, -al, ply + 1, true);
+      if (s > al && r) s = -search(p, d - 1, -al - 1, -al, ply + 1, true);
+      if (s > al && s < be) s = -search(p, d - 1, -be, -al, ply + 1, true);
+    }
+    p.unmake();
+    if (stop) return 0;
+    if (s > best) {
+      best = s; bm = m; if (ply === 0) rootM = m;
+      if (s > al) {
+        al = s;
+        if (al >= be) { if (quiet) { K2[ply] = K1[ply]; K1[ply] = m; const k = ((m & 127) << 7) | ((m >> 7) & 127), h = hist[k] + d * d; hist[k] = h > 6e5 ? 6e5 : h; } break; }
+      }
+    }
+  }
+  if (n === 0) return inChk ? -MATE + ply : 0;
+  let st = best; if (st > MATE - 100) st += ply; else if (st < -MATE + 100) st -= ply;
+  TK[idx] = p.h2; TV[idx] = st; TD[idx] = d; TM[idx] = bm; TF[idx] = best <= oa ? 3 : best >= be ? 2 : 1;
+  return best;
+}
+
+function bookMove(p, legal, maxPly) {
+  const bk = API.book; if (!bk || p.hs.length - 1 >= maxPly) return 0;
+  const e = bk[p.h1]; if (!e) return 0;
+  const ok = e.filter(x => legal.indexOf(x[0]) >= 0); if (!ok.length) return 0;
+  let tot = 0; for (const x of ok) tot += x[1];
+  let r = Math.random() * tot; for (const x of ok) { r -= x[1]; if (r < 0) return x[0]; }
+  return ok[0][0];
+}
+// lv 0: nghiệp dư (nhìn 2 nước, hay sai) | 1: cẩn thận (sâu ~6 nước, sách khai cuộc ngắn) | 2: tối đa (sách khai cuộc ~15 nước + tìm kiếm sâu)
+function think(startFen, moves, lv, ms) {
+  const p = new Pos(startFen); for (const m of moves) p.make(m);
+  const legal = p.legal();
+  if (!legal.length) return { m: 0 };
+  if (legal.length === 1) return { m: legal[0] };
+  stop = false; nodes = 0;
+  if (lv > 0) { const bm = bookMove(p, legal, lv === 1 ? 10 : 30); if (bm) return { m: bm, book: true }; }
+  if (lv === 0) {
+    deadline = Infinity; let best = legal[0], bs = -1e9;
+    for (const m of legal) { p.make(m); const s = -search(p, 1, -INF, INF, 1, true) + (Math.random() - 0.5) * 2 * 130; p.unmake(); if (s > bs) { bs = s; best = m; } }
+    return { m: best };
+  }
+  const T = ms || (lv === 1 ? 1500 : 3500), maxD = lv === 1 ? 6 : 40, t0 = Date.now(); deadline = t0 + T; rootM = legal[0];
+  let sc = 0, dep = 0;
+  for (let d = 1; d <= maxD; d++) {
+    if (d > 3 && Date.now() - t0 > T * 0.55) break;
+    const s = search(p, d, -INF, INF, 0, false);
+    if (stop && d > 1) break;
+    sc = s; dep = d;
+    if (Math.abs(s) > MATE - 60) break;
+  }
+  return { m: rootM, score: sc, depth: dep };
+}
+
+const API = { Pos, think, san, uci, nm, START };
+root.Chess = API;
+if (typeof module !== 'undefined') module.exports = API;
+if (typeof WorkerGlobalScope !== 'undefined') {
+  onmessage = e => { const d = e.data; postMessage(think(d.fen, d.moves, d.lv, d.ms)); };
+}
+})(typeof self !== 'undefined' ? self : globalThis);
+
+/* Sinh tự động bởi tools/build_book.js */
+Chess.book={"3509757":[[2565,2]],"8878632":[[11110,1]],"9071982":[[14965,1]],"16113654":[[1052884,1]],"18705619":[[8741,1]],"26998534":[[10594,1]],"27817265":[[262916,1]],"28078196":[[2566,1]],"41801847":[[2354,1]],"44117160":[[533092,1],[532834,1]],"44516334":[[4886,1],[530706,1]],"48773855":[[10998,1]],"49304702":[[10435,1]],"57729557":[[4610,1]],"62782174":[[10609,1]],"63264411":[[15076,1]],"65481124":[[2434,1]],"65615607":[[6786,1]],"68687780":[[10609,1]],"69482522":[[10336,1]],"69653706":[[1055170,1]],"76013791":[[9143,1]],"76078731":[[4610,1]],"82063281":[[1055170,1]],"91401669":[[10594,1]],"94579316":[[5015,1]],"106645256":[[2336,1]],"110131934":[[12917,1]],"117214410":[[4098,1]],"118724144":[[1057204,1]],"123674162":[[8962,1]],"137204732":[[1057317,1]],"141673278":[[4886,1]],"147656549":[[8290,1]],"168088427":[[6610,1]],"173666256":[[530835,1]],"174517107":[[10354,1]],"178787843":[[12785,1]],"183311370":[[1053366,1]],"186309333":[[4112,1]],"196549997":[[2468,1]],"197383540":[[1057413,1]],"201133970":[[1054880,1]],"201632983":[[1055317,1]],"204198947":[[262404,1]],"204202526":[[8272,1]],"204635989":[[10998,1],[10609,1],[10336,1]],"222196979":[[2565,1]],"223104090":[[2434,1]],"229332238":[[4370,1],[530577,1]],"229490433":[[1057204,1]],"231402672":[[10852,5],[11110,2],[532834,2]],"231483078":[[1055525,1]],"232078242":[[10723,1]],"238610622":[[14933,1]],"244322619":[[13173,1]],"244787629":[[4353,1]],"250496651":[[4353,1]],"255848953":[[4886,1]],"257922679":[[9142,1]],"257988293":[[6595,1]],"261751575":[[532963,1]],"265139825":[[277364,1]],"265181578":[[1055267,1]],"269986458":[[4112,1]],"271414521":[[130,1]],"272557744":[[10980,1]],"283056465":[[8661,1]],"284309750":[[12917,1]],"284599205":[[8915,1]],"285344926":[[4241,1]],"288589753":[[12659,1]],"294322047":[[1057237,1]],"294781949":[[14546,1],[8274,1],[12530,1]],"296546931":[[1057237,1]],"301541782":[[1057234,1]],"302743566":[[4610,1]],"307944558":[[12785,1]],"312904666":[[1052945,1]],"315585818":[[262404,1]],"316548549":[[8627,1]],"318761007":[[1057075,1]],"318886348":[[4353,1]],"321775175":[[13173,1]],"322541855":[[130,1]],"322954411":[[12530,1]],"325490325":[[12530,1]],"325577087":[[6786,1]],"329002336":[[4757,2]],"329328663":[[8659,1]],"338867281":[[12917,1]],"344135770":[[4144,1]],"345232950":[[8325,7],[6405,3],[4353,1],[530835,1]],"359812540":[[4628,1]],"365412779":[[12918,1]],"377650710":[[146,1]],"385897866":[[277364,1]],"389365204":[[14578,1]],"395534505":[[532705,1]],"396817986":[[12786,1]],"397063950":[[2821,1]],"403066008":[[6389,1]],"406300906":[[2337,1]],"408422289":[[9204,1]],"409304414":[[12882,1]],"411151531":[[10609,1]],"412242388":[[277364,1]],"440916811":[[2434,1]],"443149618":[[2337,1]],"448567422":[[8997,1]],"449096497":[[531093,1]],"449255865":[[277364,1]],"450076503":[[6389,1]],"456648929":[[517,4]],"459978561":[[12785,1]],"461158290":[[4371,1]],"469959712":[[1055170,1]],"470687171":[[1063412,1]],"471258741":[[10998,1]],"472161064":[[4628,1]],"474299760":[[4499,1]],"476713428":[[8627,2]],"477924218":[[4370,1]],"477965739":[[277364,1]],"480482784":[[8562,1]],"482410070":[[4241,1]],"488480728":[[4757,1]],"489440018":[[438,1]],"495667939":[[10852,1]],"497248319":[[8885,1]],"497776695":[[4485,1]],"499201530":[[10723,1]],"504988288":[[1057202,1]],"508675327":[[262916,1]],"509067821":[[4274,1]],"511526247":[[1057075,1]],"514782610":[[10609,1]],"515025885":[[1054994,1]],"517591747":[[4628,1],[2307,1]],"520407080":[[530835,1]],"522560475":[[1049220,1]],"522636430":[[262916,1]],"528418955":[[1055170,1]],"529919313":[[262916,1]],"530793415":[[1059429,1]],"531039338":[[6692,1]],"532202353":[[262916,1]],"536095856":[[902,1]],"536173194":[[6786,1]],"541684107":[[1054981,1]],"556914793":[[1055186,1]],"561303450":[[530964,1]],"565376785":[[8946,1]],"570816132":[[532834,1]],"575516108":[[4742,1]],"576893970":[[2566,1]],"578192702":[[14965,1]],"579831158":[[274,1]],"583135931":[[10609,1]],"600811356":[[11108,2]],"614074142":[[2434,2]],"620004200":[[7026,1]],"620880685":[[6786,1]],"622814806":[[1061686,1]],"627901622":[[10435,1]],"629476871":[[1059558,1]],"635546341":[[2565,1]],"636182447":[[11110,1]],"640589089":[[12530,1]],"644620730":[[12917,1]],"645927335":[[10741,1]],"650949350":[[262916,5]],"651853862":[[8370,1]],"653644239":[[8274,1]],"660039215":[[10609,1]],"664885642":[[2821,1]],"665000411":[[533221,1]],"681385147":[[262916,1]],"685333253":[[1052977,1]],"693727356":[[10723,1]],"696703547":[[15223,1]],"696891423":[[4869,1]],"701099606":[[277364,1]],"701995599":[[2435,1]],"709036913":[[13045,2]],"710488925":[[804,1]],"713072567":[[10998,1],[532963,1]],"718554267":[[1057237,1]],"721096589":[[12917,1]],"723743616":[[6854,1]],"725365651":[[530835,3]],"737449100":[[2821,1]],"744008258":[[4757,1]],"744397272":[[277364,1]],"755384947":[[6915,1]],"755878062":[[4742,2]],"756180469":[[1055141,1]],"758755754":[[4886,1]],"759127952":[[7155,1]],"760467934":[[10594,1]],"761376493":[[4353,2]],"763832783":[[4610,1]],"768599333":[[4353,1]],"769606652":[[6405,1]],"769713550":[[15350,1]],"770722519":[[2433,1]],"772397089":[[262404,1]],"777776784":[[532963,1]],"780658842":[[8788,1]],"783121121":[[4757,1]],"789136836":[[10981,1]],"804936190":[[259,1]],"805527846":[[13173,1]],"809562135":[[533479,1]],"813303960":[[1059169,1]],"816080600":[[10741,1]],"817300982":[[11077,1]],"818582978":[[10609,1]],"821810499":[[4353,1]],"826708053":[[8627,1]],"830716901":[[8962,1]],"831028118":[[10465,1]],"833987860":[[12917,1]],"834684431":[[10609,1]],"836173119":[[1052963,1]],"839874811":[[531222,1]],"847578163":[[12785,1]],"848920180":[[10483,1]],"851997982":[[1061491,1]],"852134001":[[277364,1]],"857426899":[[4227,1]],"861784969":[[6405,1]],"869817363":[[262916,1]],"871106018":[[4499,1]],"874768998":[[262404,1]],"878135410":[[10723,1]],"880637478":[[530448,1]],"880847326":[[262404,1]],"883613277":[[2178,1]],"890872891":[[517,1]],"895373191":[[10723,4],[10609,3],[10852,3]],"896274356":[[8786,1]],"900722524":[[530835,1]],"902090685":[[10483,1]],"906743032":[[2821,1]],"911946516":[[1053059,1]],"918891239":[[1052995,1]],"924417890":[[2433,1]],"930994955":[[277364,1]],"936078548":[[517,1]],"939569426":[[530964,1]],"941541802":[[6692,1]],"948242080":[[4806,1]],"949438770":[[4161,1]],"962868667":[[1057236,1]],"965856270":[[6464,1]],"968050473":[[11110,1]],"977364311":[[531093,1]],"981386378":[[10979,2]],"985935684":[[4353,1]],"990515685":[[12918,1]],"998495985":[[10852,1]],"1009471681":[[4241,1]],"1012084534":[[530706,1]],"1012386269":[[8272,1]],"1018118730":[[530835,1]],"1019123999":[[10723,1]],"1020675188":[[277364,1]],"1020822529":[[1055138,1]],"1028145171":[[4628,1]],"1037648995":[[1058930,1]],"1037701541":[[4370,1]],"1041451113":[[1052947,1]],"1042015181":[[1057331,1]],"1043008927":[[10852,1]],"1050372194":[[1057333,1]],"1051106547":[[1055011,1]],"1064800003":[[9204,1]],"1066582914":[[9045,1]],"1067024768":[[2435,1]],"1074273131":[[8756,1]],"1095076139":[[10609,1]],"1102491422":[[1055186,1]],"1110380160":[[10723,1]],"1113964197":[[12917,1]],"1123099568":[[2625,1]],"1125384043":[[4610,1]],"1125388286":[[10998,1]],"1127823459":[[262916,1]],"1130280754":[[530706,1]],"1130831646":[[10724,1]],"1140817341":[[262404,1]],"1149070489":[[4742,1]],"1156756672":[[262916,1]],"1168888341":[[6420,1]],"1174360000":[[1055172,1]],"1182570624":[[4353,1]],"1183939566":[[12917,1]],"1185279150":[[530835,1]],"1188430607":[[2307,1]],"1189796666":[[6741,1]],"1191317107":[[2469,1]],"1194609338":[[8756,1]],"1196334210":[[10723,1]],"1199621477":[[1050833,1]],"1212128182":[[14965,1]],"1213260157":[[11239,1]],"1215854746":[[277364,1]],"1221636460":[[10981,1]],"1245011772":[[8962,1],[1057202,1]],"1248703156":[[10866,1]],"1249288918":[[10609,1]],"1250162847":[[11108,1]],"1252663409":[[256,1]],"1253331117":[[8272,1]],"1256186814":[[6389,2]],"1256934857":[[1056931,1]],"1259943034":[[532834,1]],"1260025949":[[532576,1]],"1260397017":[[1052977,1]],"1269611975":[[10560,1]],"1270187519":[[13173,1]],"1270902721":[[12757,1]],"1275100645":[[262916,1]],"1275849747":[[2821,1]],"1278766398":[[14704,1]],"1283154648":[[14965,1]],"1291688356":[[1053315,1]],"1295503904":[[4112,1]],"1297185597":[[15075,1]],"1299464845":[[277364,1]],"1300438474":[[8627,1]],"1302419410":[[8997,1]],"1304242209":[[2821,1]],"1309967466":[[517,1]],"1312942646":[[10465,1],[6389,1]],"1319223694":[[14965,1]],"1321677047":[[4353,2]],"1322626602":[[4757,1]],"1323365639":[[10336,1]],"1331923995":[[517,1]],"1333998727":[[4742,1]],"1335948154":[[4742,1]],"1336251464":[[4370,1]],"1338696329":[[15075,1]],"1343126027":[[4742,1]],"1346150309":[[1061446,1]],"1352820792":[[10676,1]],"1363723762":[[531351,1]],"1365649067":[[11077,1]],"1371705198":[[10852,1]],"1372511914":[[277364,1]],"1373985747":[[11239,1]],"1382649863":[[10852,1]],"1386270286":[[4610,1]],"1400122187":[[532834,1]],"1400500662":[[11255,1]],"1403326508":[[8565,1]],"1403347077":[[12659,1]],"1422761502":[[262916,1]],"1423133273":[[6405,1]],"1426536137":[[12785,1]],"1435322881":[[519,1]],"1447657023":[[8627,1]],"1447746955":[[10435,1]],"1453075186":[[8610,1]],"1474037702":[[4742,1]],"1474366428":[[12917,1]],"1474369753":[[6389,1]],"1482338345":[[5015,1]],"1485159586":[[277364,1]],"1487811731":[[1057186,1]],"1488285891":[[4610,1],[8962,1],[2565,1]],"1493881389":[[262916,1]],"1507317775":[[8756,1]],"1511831237":[[12915,1]],"1511985293":[[10852,1]],"1512301073":[[11110,1]],"1524151902":[[2435,1]],"1528504084":[[4485,1]],"1530230310":[[1055172,1]],"1530714764":[[4610,1]],"1543997447":[[530835,1]],"1548403628":[[13173,1]],"1549280965":[[7026,1]],"1555650133":[[13173,1]],"1558906650":[[277364,1]],"1565290577":[[4757,1]],"1570508651":[[277364,1]],"1572470296":[[10609,1]],"1573858682":[[12785,1]],"1574975637":[[1057236,1]],"1575629493":[[1052945,1]],"1579366689":[[8627,2]],"1595312024":[[12785,1]],"1604721566":[[532834,1]],"1604881275":[[2563,1]],"1607064902":[[10435,1]],"1612505862":[[533221,2]],"1623959207":[[4353,4]],"1625360542":[[10609,1]],"1634456817":[[11110,1]],"1634993123":[[10723,1]],"1640194140":[[12659,1]],"1640714741":[[12918,1]],"1641321016":[[1061361,1]],"1643771337":[[4583,1]],"1646429739":[[1061316,1]],"1647389050":[[13173,1],[532963,1]],"1647580510":[[1055141,3]],"1648333353":[[4370,1]],"1652243608":[[4742,1]],"1660786932":[[1057202,1]],"1662471348":[[531093,1]],"1670360813":[[12785,1]],"1672164965":[[2563,1]],"1678158320":[[2336,1]],"1687851907":[[1055170,3]],"1691098861":[[10336,1]],"1694595442":[[12917,4],[1055317,1]],"1694748234":[[1052673,1]],"1699727389":[[2433,1]],"1709106277":[[2565,1]],"1722039878":[[12785,1]],"1722132069":[[10852,1]],"1731342614":[[12786,1]],"1731807484":[[262916,1]],"1732652285":[[11239,1]],"1733113493":[[12786,1]],"1737876074":[[1052977,1]],"1738969028":[[531093,1]],"1747291390":[[6853,2]],"1752477429":[[533092,13],[532834,12],[10852,4],[10594,3],[532963,1],[10998,1],[10723,1]],"1752622693":[[1052980,1]],"1756837141":[[4742,10],[4370,1],[4353,1]],"1760300977":[[4485,1]],"1778656706":[[262916,1]],"1779447006":[[549,2]],"1780946128":[[4272,4]],"1786244653":[[4628,1]],"1798539710":[[12915,1]],"1799674927":[[12917,1]],"1801883268":[[10723,1]],"1803495462":[[531093,1]],"1808291080":[[1059172,1]],"1823429825":[[2433,1]],"1829701772":[[12917,1]],"1832405658":[[2625,1]],"1833452383":[[1057331,1]],"1836908024":[[532963,1]],"1839224881":[[262916,1]],"1845766714":[[2435,1]],"1848229919":[[4353,1]],"1850180700":[[532834,1]],"1850371424":[[12849,1]],"1850673938":[[1057204,1]],"1855471499":[[1061862,1]],"1858382181":[[8756,1]],"1861534249":[[12530,1]],"1865325634":[[530964,1]],"1870656424":[[4742,1]],"1875352628":[[12468,1]],"1880463239":[[12918,1]],"1885913204":[[10336,1]],"1889725116":[[1061491,1]],"1896026594":[[580,1]],"1897762748":[[10852,1]],"1901553114":[[5024,1]],"1905904902":[[4274,1]],"1907824936":[[10723,3],[277364,1]],"1909842609":[[1057236,1]],"1917529467":[[1055043,1]],"1919735862":[[530706,1]],"1930027610":[[277364,1]],"1930456775":[[10723,1]],"1937910422":[[8500,1]],"1938406173":[[13173,1]],"1941235376":[[1059524,1]],"1942431719":[[8325,1]],"1955185994":[[12882,2]],"1959634054":[[1054912,1]],"1961811756":[[532705,1]],"1966371116":[[8946,1]],"1968345692":[[2433,1]],"1979460822":[[10723,1]],"1987041699":[[1055170,1]],"1996848813":[[4742,1]],"1998928587":[[12785,1]],"2000266287":[[12612,1]],"2001757954":[[14963,1]],"2009530979":[[4499,1]],"2010475125":[[1055428,1]],"2010696526":[[12659,1]],"2011864975":[[12915,1]],"2012084934":[[1056946,1]],"2021624872":[[1052930,1]],"2024205133":[[4742,1]],"2026363505":[[262916,1]],"2026693826":[[2821,1]],"2027578916":[[12530,1]],"2029250700":[[1059379,1]],"2042950608":[[10852,1]],"2047430476":[[10998,1]],"2047863132":[[6389,1]],"2056509768":[[532963,1]],"2060199004":[[2565,1]],"2063645197":[[8946,1]],"2066849521":[[11110,1]],"2067259144":[[12659,1]],"2067933092":[[12757,1]],"2076479323":[[532963,1]],"2082199885":[[7026,1]],"2082848257":[[2821,1]],"2086861171":[[531222,1]],"2089040370":[[1057363,1]],"2095187352":[[10947,1]],"2095284820":[[10432,1]],"2098171865":[[4499,1]],"2098607681":[[262916,1]],"2104598720":[[262916,1]],"2105884283":[[1055138,1]],"2113128200":[[530448,1]],"2117600750":[[10353,1]],"2135688529":[[277364,1]],"2136128841":[[10336,6],[10998,1]],"2146329457":[[4742,1]],"2146430926":[[4530,1]],"-1650786480":[[530964,35],[530835,19],[4742,2],[530706,2]],"-1871243436":[[4742,13]],"-587396286":[[10609,12],[10998,1]],"-190315966":[[6209,5],[1059137,1]],"-233035176":[[10998,5]],"-1040639524":[[532705,4]],"-671341456":[[4370,3]],"-658551903":[[277364,3]],"-885538656":[[5015,3]],"-637739383":[[530835,1]],"-1772454247":[[12785,1]],"-1488977412":[[12530,1]],"-118550545":[[659,1]],"-770520390":[[15076,1]],"-1406903511":[[4869,1]],"-309748309":[[11110,1]],"-620418181":[[530448,1]],"-1915028524":[[6466,1]],"-373636723":[[2337,1]],"-1107948609":[[532834,1]],"-470788405":[[12659,1]],"-579813014":[[2433,1]],"-1915980064":[[1055138,1]],"-1283162185":[[4243,1]],"-491429832":[[6208,1]],"-292103848":[[2465,1]],"-1360680213":[[530835,1]],"-515699973":[[14965,1]],"-1043685510":[[2433,1]],"-303048695":[[11239,1]],"-873259220":[[2337,1]],"-1614818018":[[1055172,1]],"-1142557348":[[6354,1]],"-376585516":[[532834,1]],"-762854437":[[12757,1]],"-77256143":[[4096,1]],"-108283444":[[1057204,1]],"-126500698":[[1057317,1]],"-857290171":[[1057362,1]],"-274427831":[[1057284,1]],"-454804702":[[10594,1]],"-85319307":[[4499,1]],"-1782615358":[[10724,1]],"-1348029408":[[5047,1]],"-1417528646":[[7026,1]],"-1417533961":[[262916,1]],"-397414813":[[1055317,1]],"-1383421581":[[1059137,1]],"-503899179":[[1059171,1]],"-2060006808":[[1063299,1]],"-168234513":[[14963,1]],"-354077878":[[5015,1]],"-1140901802":[[12917,1]],"-976639547":[[384,1]],"-508082777":[[10866,1]],"-2021499567":[[8997,1]],"-271100666":[[10465,1]],"-1840619719":[[530835,1]],"-571670743":[[532705,1]],"-500233581":[[4272,1]],"-104921237":[[532963,1]],"-675742847":[[10866,1]],"-1316101257":[[2433,1]],"-252769224":[[4370,1]],"-5479447":[[6595,1]],"-1193955100":[[1059171,1]],"-553195223":[[533479,1]],"-256687180":[[4499,1]],"-654952720":[[10995,1]],"-268467402":[[12918,1]],"-1556967248":[[6419,1]],"-1720594580":[[8565,2],[10998,1]],"-700931487":[[4499,1]],"-1183977002":[[10723,1]],"-1783792346":[[10336,1]],"-1915730421":[[12354,1]],"-1958700914":[[5015,1]],"-1976544681":[[2433,1]],"-55839103":[[659,1]],"-698993708":[[10866,1]],"-1335678174":[[1059361,1]],"-549413385":[[1059444,1]],"-1768309506":[[1054914,1]],"-1161113519":[[4370,1]],"-1249263744":[[8241,1]],"-88584410":[[532963,1]],"-1122961851":[[1057252,1]],"-139658944":[[4227,1]],"-1722090699":[[532963,1]],"-554548650":[[8274,1]],"-61875377":[[10594,1]],"-499007208":[[1059139,1]],"-1998659894":[[1059169,1]],"-481292508":[[11239,1]],"-327243193":[[6724,1]],"-1768375001":[[530835,1]],"-650240713":[[1184180,1]],"-24569165":[[1053124,1]],"-1491615911":[[10998,1]],"-715435105":[[8962,1]],"-198520692":[[1052977,1]],"-2129020612":[[1052945,1]],"-227253485":[[12915,1]],"-318398999":[[14802,1]],"-593954351":[[6563,1]],"-1748723904":[[1059123,1]],"-1203925080":[[8756,1]],"-1616660222":[[2563,1]],"-313062450":[[10354,1]],"-1365205728":[[13173,1]],"-1153195693":[[277364,1]],"-1695177657":[[4804,1]],"-1421038004":[[1055317,1]],"-909727675":[[10609,1]],"-1553400626":[[6354,1]],"-453218831":[[2595,1]],"-717712574":[[277364,1]],"-961537981":[[4353,1]],"-660244842":[[1052945,1]],"-1846888469":[[10545,1]],"-1827310881":[[530835,4]],"-592194865":[[1055170,4]],"-635612142":[[1055141,4]],"-1273283047":[[10998,4]],"-749744184":[[10336,3],[11110,1]],"-516109705":[[533092,1]],"-491843801":[[4275,1]],"-1225832005":[[262404,1]],"-1578978155":[[532705,1]],"-212285511":[[9014,1]],"-1559528516":[[6337,1]],"-464671129":[[2594,1]],"-1802700000":[[6821,1]],"-388928528":[[1052816,1]],"-884500104":[[12917,1]],"-969371717":[[4739,1]],"-1497973964":[[12659,1]],"-275827427":[[532705,1]],"-1120582095":[[1059526,1]],"-791455808":[[1059555,1]],"-881185782":[[9014,1]],"-820024670":[[12757,1]],"-419593400":[[8885,1]],"-72665983":[[8803,1]],"-409261291":[[2853,1]],"-1408155773":[[1059397,1]],"-2105319804":[[1059429,1]],"-2119534770":[[533092,1]],"-2110148066":[[4275,1]],"-1123982273":[[10866,1]],"-617317175":[[531093,1]],"-1350040955":[[1055365,1]],"-2121232113":[[10609,1]],"-440174312":[[4610,1]],"-968851247":[[4757,1]],"-1107746481":[[277364,1]],"-357617713":[[6405,1]],"-1085633568":[[14704,1]],"-501331680":[[8786,1]],"-1755828330":[[533479,1]],"-154632":[[8996,1]],"-97705488":[[130,1]],"-47148301":[[530835,2],[8325,1]],"-1298779421":[[1055170,2]],"-1271352258":[[1055141,2]],"-633414091":[[10998,1],[11110,1]],"-1117114396":[[533092,1]],"-1090917708":[[8371,1]],"-1843628758":[[8962,1]],"-1284639175":[[10336,1]],"-45996034":[[532705,1]],"-673781039":[[12917,1]],"-1444906174":[[1059526,1]],"-1875865570":[[1059556,1]],"-1939582672":[[4370,1]],"-2094579999":[[277364,1]],"-1537119961":[[1054785,1]],"-1160704240":[[1054720,1]],"-1606591834":[[14576,1]],"-656218133":[[4353,1]],"-852642852":[[2565,1]],"-1767869461":[[10609,1]],"-1810984069":[[10336,1]],"-777342945":[[530448,1]],"-2140996924":[[1055140,1]],"-1000562143":[[4353,1]],"-582638503":[[4610,1]],"-281632282":[[2435,1]],"-1758468861":[[10998,1]],"-2042985626":[[4275,1]],"-714587644":[[532705,1]],"-2016886690":[[4485,1]],"-947942834":[[4275,1]],"-1808970964":[[12354,1]],"-1833069143":[[2563,1]],"-1148581726":[[2434,1]],"-702067610":[[12785,1]],"-1322319276":[[262916,1]],"-220018240":[[10998,1]],"-1762526836":[[11110,1]],"-1602400420":[[1059137,1]],"-335479302":[[1059171,1]],"-961342168":[[5015,1]],"-926527797":[[4353,1]],"-349604614":[[533092,1]],"-390418006":[[2435,1]],"-1366522247":[[262916,1]],"-1928904527":[[10998,1]],"-1141448350":[[8661,1]],"-649781243":[[530835,1]],"-1763475435":[[1055170,1]],"-1874000184":[[4742,1]],"-281429157":[[1055138,1]],"-1894626012":[[6405,1]],"-1508810085":[[8370,1]],"-154605478":[[1057317,1]],"-1034165575":[[12786,1]],"-1210474186":[[1061316,1]],"-1451256293":[[1061363,1]],"-105997445":[[4886,1]],"-1442241957":[[4499,1]],"-983797268":[[10723,1]],"-805938680":[[10852,1]],"-1562533556":[[4742,1]],"-323852059":[[530706,1]],"-1158063967":[[10998,1]],"-575821456":[[6997,1]],"-577719127":[[1055491,1]],"-1079506912":[[10803,1]],"-1920553456":[[530835,4]],"-1038086656":[[532963,4]],"-1026903422":[[4353,2],[2433,1],[8756,1]],"-447536293":[[6389,1],[10998,1]],"-1319824858":[[8756,1]],"-1473786790":[[4112,1]],"-1887303359":[[12659,1]],"-1768576351":[[2566,1]],"-875354198":[[531093,1]],"-259087088":[[1052979,1]],"-1931112440":[[12757,1]],"-1526236702":[[1061446,1]],"-1239040627":[[277364,1]],"-1789407957":[[532834,1]],"-51481430":[[10609,1]],"-1727703260":[[10336,1]],"-1121497768":[[1057123,1]],"-808926105":[[130,1]],"-1797749803":[[10998,1]],"-1574362618":[[12757,1]],"-1949578260":[[4485,1]],"-1527382897":[[4370,1]],"-1993649057":[[2566,1]],"-1901036981":[[1055138,1]],"-1162527942":[[1059555,1]],"-1622358168":[[4755,1]],"-2135111080":[[262916,1]],"-1016004148":[[277364,1]],"-1258917031":[[532834,1]],"-1441406484":[[10609,1]],"-715039617":[[10483,1]],"-723293736":[[4112,1]],"-241017443":[[6466,1]],"-183060861":[[8274,1]],"-736005250":[[12786,1]],"-1913993133":[[530835,3]],"-1035179965":[[532963,3]],"-1029253951":[[4353,1],[8756,1],[1057204,1]],"-448838376":[[1055299,1]],"-963581293":[[1055266,1]],"-598033155":[[8946,1]],"-463921167":[[4916,1]],"-1908405479":[[531351,1]],"-728379894":[[4742,1]],"-1826327174":[[13270,1]],"-1888039066":[[1053159,1]],"-520916264":[[10998,1]],"-882754095":[[277364,1]],"-655706416":[[6694,1]],"-1312534836":[[10979,1]],"-1742297306":[[4532,1]],"-1264970470":[[8946,1]],"-1936083434":[[4742,1]],"-50418328":[[8530,1]],"-806984937":[[4610,1]],"-455301176":[[1055141,1]],"-1965371965":[[12918,1]],"-971514299":[[2433,1]],"-864630064":[[1059123,1]],"-2067351827":[[4370,1]],"-1954162372":[[12917,1]],"-597334838":[[10998,1]],"-498670079":[[4353,1]],"-121990243":[[6389,1]],"-1396923680":[[1057202,1]],"-538064793":[[1057237,1]],"-1466968598":[[4485,1]],"-1797622441":[[1052977,1]],"-504816409":[[1052947,1]],"-1726967884":[[10465,1]],"-791401688":[[12530,1]],"-733189273":[[1057267,1]],"-2088780756":[[8259,1]],"-1792904927":[[530835,1]],"-628829903":[[10998,1]],"-1706446535":[[4742,1]],"-1094724909":[[8946,1]],"-2034470433":[[2434,1]],"-351193829":[[10852,1]],"-176994033":[[2563,1]],"-931737545":[[277364,1]],"-1525320745":[[8661,1]],"-945376592":[[530835,1]],"-2013261152":[[10723,1]],"-1168713906":[[530706,1]],"-945930598":[[1057363,1]],"-1954733537":[[10609,1]],"-90552865":[[8946,1]],"-1030101293":[[4353,1]],"-664431793":[[12917,1]],"-1504509220":[[2565,1]],"-1737649600":[[262916,1]],"-1992276437":[[11110,1]],"-1077088005":[[531093,1]],"-93445526":[[4742,1]],"-1437215332":[[4485,1]],"-904562876":[[532834,1]],"-249596341":[[7026,1]],"-800530601":[[5015,1]],"-767795392":[[532963,6],[10998,11],[533221,2]],"-757668926":[[530706,5],[4742,1]],"-638531444":[[10852,2],[10594,2],[1055043,1]],"-1629108350":[[10998,2]],"-799257574":[[4742,1]],"-1131207303":[[7110,1]],"-1538941893":[[10465,1]],"-1022527922":[[1061431,1]],"-1317407407":[[1057236,1]],"-348348449":[[10866,1]],"-1928755415":[[6147,1]],"-271515829":[[532834,1]],"-932616972":[[14709,1]],"-28929773":[[8325,1]],"-1786250644":[[10336,1]],"-1314529264":[[1057105,1]],"-1803927968":[[12400,1]],"-862362098":[[12785,1]],"-1416550340":[[6565,1]],"-1203826549":[[15076,1]],"-361730734":[[531093,1]],"-183237447":[[8756,1]],"-962711428":[[4241,1]],"-2139280325":[[8272,1]],"-1846172134":[[8885,1]],"-1935470125":[[1057492,1]],"-611838682":[[13301,1]],"-226157417":[[8962,1]],"-738943100":[[12917,1]],"-1379791337":[[4628,1]],"-1882351456":[[277364,1]],"-1132339261":[[12785,1]],"-611741199":[[2566,1]],"-97145671":[[262916,1]],"-1006261816":[[2307,1]],"-2108045399":[[10594,1]],"-1671963138":[[128,1]],"-929083266":[[6741,1]],"-940338343":[[1061491,1]],"-268481162":[[530577,1]],"-1709725623":[[10998,2]],"-45917800":[[1055043,1],[10852,1]],"-1313937392":[[530448,1]],"-461858116":[[4628,1]],"-965276661":[[10852,1]],"-669683681":[[1054981,1]],"-631638256":[[6389,1]],"-1906325907":[[262916,1]],"-846066183":[[277364,1]],"-568686856":[[2563,1]],"-275699644":[[4530,1]],"-1968650208":[[1053142,1]],"-955484304":[[1053076,1]],"-484366964":[[4628,1]],"-1053904069":[[12785,1]],"-1507394295":[[4485,1]],"-734928190":[[532705,1]],"-988132852":[[6692,1]],"-706881373":[[8530,1]],"-423291172":[[8756,1]],"-1772662310":[[1056930,1]],"-1061826258":[[1056976,1]],"-956704731":[[1059524,1]],"-1626254105":[[262916,1]],"-589521037":[[12530,1]],"-321415626":[[10741,1]],"-923532394":[[10998,1]],"-648670827":[[262916,1]],"-74285185":[[2563,1]],"-550448608":[[4274,1]],"-789614113":[[389,1]],"-883028149":[[4353,1]],"-1829683384":[[530706,9],[4742,1],[8962,1]],"-111441199":[[4353,2],[4742,2],[4886,1]],"-604515483":[[4485,1]],"-1687337181":[[4742,1]],"-1200955534":[[532834,1]],"-692049690":[[4112,1]],"-209642333":[[1052977,1]],"-2035124973":[[1052945,1]],"-169889988":[[1055043,1]],"-1187897676":[[1055011,1]],"-113766510":[[4530,1]],"-1677594634":[[8788,1]],"-1273102247":[[1057317,1]],"-2138240326":[[1057362,1]],"-1546694474":[[1057331,1]],"-545983185":[[1057378,1]],"-606555501":[[531093,1]],"-1079759949":[[4112,1]],"-1696260106":[[1052977,1]],"-271157690":[[1052946,1]],"-1041818883":[[10465,1]],"-1722207177":[[4628,1]],"-1151950208":[[10723,1]],"-1803280373":[[14963,1]],"-1996886279":[[4886,1]],"-295395972":[[8741,1]],"-562895798":[[2433,1]],"-77808966":[[262916,1]],"-1303015352":[[4886,1]],"-123451210":[[4353,1]],"-565635871":[[256,1]],"-1728168866":[[2821,1]],"-448760487":[[1052980,1]],"-281818257":[[2821,1]],"-809727062":[[277364,1]],"-1611019457":[[1055043,1]],"-753632585":[[2307,1]],"-1790438186":[[10336,1]],"-1448880773":[[532705,1]],"-779916481":[[2434,1]],"-1137823749":[[6753,1]],"-244959559":[[6803,1]],"-776650731":[[4353,2]],"-130323961":[[530964,1]],"-418112788":[[277364,1]],"-651523472":[[533092,2]],"-625389792":[[262916,2]],"-1773280171":[[10609,2]],"-336826203":[[12757,2]],"-1039230641":[[4484,2]],"-1083779707":[[8498,2]],"-1729563745":[[9046,2]],"-598620329":[[256,2]],"-1729997858":[[1059266,2]],"-428478023":[[1059298,2]],"-2137744464":[[8354,2]],"-28309751":[[530706,1]],"-1122731948":[[4353,1]],"-1801825722":[[530964,1]],"-154768050":[[1057202,1]],"-1020560574":[[530964,1]],"-2020161447":[[1052945,1]],"-824637148":[[13173,1]],"-651078909":[[532834,1]],"-1781062804":[[4610,1]],"-880865591":[[262916,1]],"-555936833":[[1061554,1]],"-1959448207":[[1061621,1]],"-2037949707":[[1049317,1]],"-379889315":[[1049222,1]],"-1635603228":[[533092,1]],"-600574006":[[10852,1],[532705,1]],"-1034843170":[[4353,1]],"-1170945123":[[1057202,1]],"-916086502":[[10723,1]],"-1698640409":[[11110,1]],"-523868383":[[13173,1]],"-1546443823":[[277364,1]],"-208247996":[[14965,1]],"-19998532":[[10353,1]],"-1881241839":[[1058881,1]],"-1639216054":[[10723,1]],"-839982921":[[1049296,1]],"-1918831501":[[13173,1]],"-1776816171":[[277364,1]],"-2053151532":[[4742,1]],"-271121143":[[8307,1]],"-210648780":[[10998,1]],"-211350402":[[12917,1]],"-1924030995":[[262916,1]],"-828615047":[[277364,1]],"-585835144":[[530706,1]],"-1122811710":[[14963,1]],"-440828354":[[517,1]],"-728064449":[[1055301,1]],"-321658503":[[1055266,1]],"-166086889":[[1055317,1]],"-170704310":[[1055236,1]],"-288024762":[[10998,1]],"-789146227":[[4886,1]],"-124169120":[[277364,1]],"-1461971723":[[532963,1]],"-287984592":[[10594,1]],"-254038425":[[4098,1]],"-1443954709":[[1052772,1]],"-237929581":[[10998,1]],"-971266302":[[532834,1]],"-172700463":[[10609,1]],"-590164019":[[6466,1]],"-1890963967":[[8946,1]],"-1219916531":[[274,1]],"-100559793":[[10852,1]],"-463214501":[[2433,1]],"-2097187980":[[277364,1]],"-1128143896":[[11239,1]],"-260199088":[[13173,1]],"-1353060469":[[5015,1]],"-742977138":[[2565,1]],"-624652363":[[10465,1]],"-1404547651":[[2433,1]],"-1793825971":[[4227,1]],"-1875968730":[[12659,1]],"-1283408805":[[6741,1]],"-704733712":[[532834,1]],"-1075330806":[[8307,1]],"-1045832139":[[4370,1]],"-823479836":[[10932,1]],"-339610739":[[4353,1]],"-1546263021":[[10998,1]],"-1071702454":[[10609,1]],"-1964063052":[[532963,1]],"-111865679":[[1057237,1]],"-223614098":[[262916,1]],"-1318706950":[[12917,1]],"-816795287":[[4499,1]],"-1610226978":[[277364,1]],"-1282577953":[[4610,1]],"-2078626702":[[1055141,1]],"-41909737":[[1055172,1]],"-484062639":[[532834,1]],"-2112323678":[[4886,1]],"-775960958":[[4742,1]],"-1163089244":[[1057202,1]],"-1778314823":[[8962,1]],"-1217359190":[[10981,1]],"-1099441277":[[4886,1]],"-1460328769":[[10998,1]],"-1218618435":[[533092,1]],"-1261527315":[[530964,1]],"-1162824775":[[8565,1]],"-705014486":[[5015,1]]};
+</script>
+<script>
+const $=s=>document.querySelector(s), C=Chess, GL=['','♟','♞','♝','♜','♛','♚'], NAME={1:'Trắng','-1':'Đen'}, LV=['Dễ','Bình thường','Đại kiện tướng'];
+
+const PSVG={
+1:'<circle cx="22.5" cy="13" r="5.5"/><path d="M15.5 35c0-8 4-10 7-13 3 3 7 5 7 13z"/><rect x="12" y="34" width="21" height="5" rx="2"/>',
+2:'<path d="M12 39c0-10 2-15 8-19-3 0-5 2-8 3 0-3 3-6 5-8 2-3 5-5 9-5 7 1 11 6 11 16v13z"/><circle cx="19" cy="14" r="1.4" class="eye"/>',
+3:'<path d="M22.5 5c2 0 3 1.500 3 3 0 1-.5 2-1.500 2.500 4 3 6.500 6 6.500 10 0 3-1.500 5-3 6h3v3h-16v-3h3c-1.500-1-3-3-3-6 0-4 2.500-7 6.500-10-1-.500-1.500-1.500-1.500-2.500 0-1.500 1-3 3-3z"/><rect x="11" y="34" width="23" height="5" rx="2"/><path d="M19.500 17h6M22.500 14v6" class="ln"/>',
+4:'<path d="M11 8h5v4h4V8h5v4h4V8h5v10l-4 3v12l4 3v5H11v-5l4-3V21l-4-3z"/>',
+5:'<path d="M9.500 15l5 15 3-14 5 14 5-14 3 14 5-15 1 22H8.500z"/><circle cx="9" cy="13" r="2.200"/><circle cx="16" cy="10" r="2.200"/><circle cx="22.500" cy="8.500" r="2.200"/><circle cx="29" cy="10" r="2.200"/><circle cx="36" cy="13" r="2.200"/><rect x="9" y="35" width="27" height="4" rx="2"/>',
+6:'<path d="M20.500 4h4v3h3v4h-3v3h-4v-3h-3V7h3z"/><path d="M22.500 14c6 0 12 4 12 11 0 4-2 6-4 8l3 6H12l3-6c-2-2-4-4-4-8 0-7 6-11 11.500-11z"/><rect x="11" y="34" width="23" height="5" rx="2"/>'
+};
+const svgP=(t,white,cls='')=>`<svg class="ps ${white?'sw':'sb'} ${cls}" viewBox="0 0 45 45" aria-hidden="true">${PSVG[t]}</svg>`;
+let pos,moves,sans,mode,lv=1,human=1,bottom=1,sel=-1,last=0,legal=[],over=null,thinking=false,gid=0,rotPieces=true,w=null,sf=false,sfw=null,cfg={lv:1,cl:1,tc:'5400,30'},clk={1:0,'-1':0},inc=0,tlast=0,timer=0;
+
+fetch('stockfish.js',{method:'HEAD'}).then(r=>{sf=r.ok&&!/html/.test(r.headers.get('content-type')||'')}).catch(()=>{});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+for(const id of ['lv','cl','tc'])$('#'+id).onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg[id]=id=='tc'?b.dataset.v:+b.dataset.v;[...$('#'+id).children].forEach(x=>x.classList.toggle('on',x===b))};
+$('#b2').onclick=()=>start('pvp');
+$('#bb').onclick=()=>start('bot');
+$('#again').onclick=()=>{$('#ov').hidden=true;start(mode)};
+$('#newg').onclick=()=>start(mode);
+$('#ovhome').onclick=$('#home').onclick=()=>{abort();$('#ov').hidden=true;$('#game').hidden=true;$('#menu').hidden=false};
+$('#flip').onclick=()=>{if(mode=='pvp')rotPieces=!rotPieces;else bottom=-bottom;render()};
+$('#undo').onclick=()=>{if(!moves.length)return;abort();$('#ov').hidden=true;let n=moves.length-1;if(mode=='bot'&&n>0&&((n%2==0?1:-1)!=human))n--;rebuild(Math.max(n,0));for(const s of [1,-1])if(clk[s]<=0)clk[s]=30000;tlast=Date.now();if(mode=='bot'&&pos.side!=human)botMove();else render()};
+
+function start(m){
+  abort();mode=m;lv=cfg.lv;human=mode=='bot'?(cfg.cl||(Math.random()<.5?1:-1)):1;bottom=human;
+  pos=new C.Pos(C.START);moves=[];sans=[];sel=-1;last=0;over=null;
+  const [tm,ic]=cfg.tc.split(',').map(Number);clk={1:tm*1000,'-1':tm*1000};inc=ic;tlast=Date.now();clearInterval(timer);timer=setInterval(tick,100);
+  $('#menu').hidden=true;$('#game').hidden=false;$('#flip').textContent=m=='pvp'?'Xoay quân':'Lật bàn';
+  legal=pos.legal();render();if(mode=='bot'&&pos.side!=human)botMove();
+}
+function rebuild(n){const mv=moves.slice(0,n);pos=new C.Pos(C.START);sans=[];moves=[];for(const m of mv){sans.push(C.san(pos,m));pos.make(m);moves.push(m)}last=moves[n-1]||0;sel=-1;over=null;legal=pos.legal()}
+function abort(){gid++;thinking=false;if(w){w.terminate();w=null}if(sfw){sfw.terminate();sfw=null}}
+
+function play(m){
+  tick();if(over)return;clk[pos.side]+=inc*1000;
+  sans.push(C.san(pos,m));pos.make(m);moves.push(m);last=m;sel=-1;legal=pos.legal();over=result();render();
+  if(over)return showOver();
+  if(mode=='bot'&&pos.side!=human)botMove();
+}
+function result(){
+  if(!legal.length)return pos.inCheck()?'Chiếu hết! '+NAME[-pos.side]+' thắng':'Hòa — hết nước đi (bí)';
+  if(pos.half>=100)return 'Hòa — luật 50 nước';
+  if(pos.insufficient())return 'Hòa — không đủ quân chiếu hết';
+  if(pos.hs.filter(h=>h===pos.h1).length>=3)return 'Hòa — lặp lại 3 lần';
+  return null;
+}
+function showOver(){
+  let t=over;if(mode=='bot'&&/thắng/.test(t))t+=(t.includes(NAME[human])?' · Bạn thắng!':' · Máy thắng');
+  $('#m1 h3').textContent=$('#m2 h3').textContent=t;$('#m2').hidden=mode!='pvp';$('#ov').hidden=false;
+}
+function click(q){
+  if(over||thinking||(mode=='bot'&&pos.side!=human))return;
+  if(sel>=0){const mv=legal.filter(m=>(m&127)==sel&&((m>>7)&127)==q);if(mv.length)return mv.length>1?promo(mv):play(mv[0])}
+  sel=pos.b[q]*pos.side>0?q:-1;render();
+}
+function promo(mv){
+  const box=$('#pm .pr');box.innerHTML='';$('#pd').classList.toggle('rot',mode=='pvp'&&pos.side<0);
+  for(const m of mv){const b=document.createElement('button');b.innerHTML=svgP((m>>14)&7,pos.side>0);b.onclick=()=>{$('#pm').hidden=true;play(m)};box.append(b)}
+  $('#pm').hidden=false;
+}
+
+function botMove(){
+  thinking=true;const g=++gid,t0=Date.now(),T=Math.round(Math.min(lv==2?8000:1500,Math.max(150,clk[pos.side]/30+inc*600)));render();
+  const done=r=>{if(g!==gid)return;const wait=lv==0?Math.max(0,700-(Date.now()-t0)):0;setTimeout(()=>{if(g!==gid)return;thinking=false;if(r&&r.m)play(r.m);else render()},wait)};
+  const builtin=()=>{
+    try{if(!w){w=new Worker(URL.createObjectURL(new Blob([document.getElementById('eng').textContent],{type:'text/javascript'})));w.onerror=()=>{w=null;setTimeout(()=>done(C.think(C.START,moves,lv,T)),30)}}
+      w.onmessage=e=>done(e.data);w.postMessage({fen:C.START,moves,lv,ms:T})}
+    catch(e){setTimeout(()=>done(C.think(C.START,moves,lv,T)),30)}
+  };
+  if(lv==2&&sf){ // nếu bạn bỏ stockfish.js vào cùng thư mục, máy sẽ dùng Stockfish thật
+    try{const s=new Worker('stockfish.js');sfw=s;
+      s.onmessage=e=>{const l=typeof e.data=='string'?e.data:'';if(l.startsWith('bestmove')){const u=l.split(' ')[1];s.terminate();sfw=null;done({m:pos.legal().find(m=>C.uci(m)==u)})}};
+      s.onerror=()=>{sfw=null;sf=false;builtin()};
+      s.postMessage('uci');s.postMessage('position startpos moves '+moves.map(C.uci).join(' '));s.postMessage('go movetime '+Math.max(T,1500));
+    }catch(e){sf=false;builtin()}
+  }else builtin();
+}
+
+function tick(){
+  const n=Date.now(),dt=n-tlast;tlast=n;
+  if(!pos||over||$('#game').hidden)return;
+  clk[pos.side]-=dt;
+  if(clk[pos.side]<=0){clk[pos.side]=0;over='Hết giờ! '+NAME[-pos.side]+' thắng';abort();render();showOver();return}
+  paintClk();
+}
+function fmt(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,z=x=>String(x).padStart(2,'0');return h?`${h}:${z(m)}:${z(s)}`:`${m}:${z(s)}`}
+function paintClk(){
+  for(const s of [1,-1]){const el=(s==bottom?$('#bt'):$('#tb')).querySelector('.clk');el.textContent=fmt(clk[s]);el.classList.toggle('low',clk[s]<30000)}
+}
+function render(){
+  const bd=$('#board');bd.innerHTML='';const tos=new Set(sel>=0?legal.filter(m=>(m&127)==sel).map(m=>(m>>7)&127):[]);
+  const lf=last&127,lt=(last>>7)&127,ck=pos.inCheck()?pos.ks[pos.side>0?0:1]:-1;
+  for(let i=0;i<64;i++){
+    const dr=i>>3,dc=i&7,r=bottom>0?7-dr:dr,f=bottom>0?dc:7-dc,q=r*16+f,x=pos.b[q];
+    const d=document.createElement('div');
+    d.className='sq '+((r+f)%2?'l':'d')+(last&&(q==lf||q==lt)?' last':'')+(q==sel?' sel':'')+(q==ck?' chk':'')+(tos.has(q)?' hint'+(x?' cap':''):'');
+    if(f==(bottom>0?0:7)&&dc==0||false){}
+    if(dc==0)d.innerHTML+=`<i class="rk">${r+1}</i>`;
+    if(dr==7)d.innerHTML+=`<i class="fl">${'abcdefgh'[f]}</i>`;
+    if(x){const p=document.createElement('span');p.className='p '+(x>0?'w':'b')+(mode=='pvp'&&rotPieces&&x<0?' rot':'');p.innerHTML=svgP(Math.abs(x),x>0);d.append(p)}
+    d.onclick=()=>click(q);bd.append(d);
+  }
+  const cnt={1:[0,8,2,2,2,1,1],'-1':[0,8,2,2,2,1,1]};
+  for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const x=pos.b[q];if(x)cnt[x>0?1:-1][Math.abs(x)]--}
+  const bars={[bottom]:$('#bt'),[-bottom]:$('#tb')};
+  for(const s of [1,-1]){
+    const bar=bars[s],cap=[];
+    for(let t=5;t>=1;t--)for(let k=0;k<Math.max(0,cnt[-s][t]);k++)cap.push(svgP(t,-s>0,'sm'));
+    bar.classList.toggle('rot',mode=='pvp'&&bar===$('#tb'));
+    bar.classList.toggle('act',!over&&pos.side==s);
+    bar.querySelector('.nm').textContent=mode=='bot'?(s==human?'Bạn':'Máy · '+LV[lv]):NAME[s];
+    bar.querySelector('.cp').innerHTML=cap.join('');
+    bar.querySelector('.stt').textContent=over?'':pos.side!=s?'':thinking?'Đang nghĩ…':pos.inCheck()?'Bị chiếu!':'Đến lượt';
+  }
+  let h='';for(let i=0;i<sans.length;i++)h+=(i%2?'':`<b>${i/2+1}.</b>`)+`<span>${sans[i]}</span>`;
+  const mv=$('#mv');mv.innerHTML=h;mv.scrollLeft=mv.scrollWidth;paintClk();
+}
+</script>
+</body>
+</html>
